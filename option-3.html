@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Option 3 · Tunnel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+
+:root{--page:#E9F1FD;--panel:#FFFFFF;--ink:#050A34;--sub:#5A6687;--line:#D5E2F7;--accent:#085CF0;--chip:#F2F7FE;
+  --sf:"SF Pro Text",Inter,system-ui,-apple-system,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--page:#050A34;--panel:#0C1650;--ink:#EAF1FF;--sub:#A8C7FF;--line:#1E2C74;--accent:#6CA8FF;--chip:#12206A;color-scheme:dark}}
+:root[data-theme="dark"]{--page:#050A34;--panel:#0C1650;--ink:#EAF1FF;--sub:#A8C7FF;--line:#1E2C74;--accent:#6CA8FF;--chip:#12206A;color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:400 15px/1.5 Inter,system-ui,sans-serif;
+  padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+.wrap{max-width:1100px;margin:0 auto;padding:28px 20px 48px;display:grid;grid-template-columns:300px auto;gap:32px;align-items:start;justify-content:center}
+.wrap>*{min-width:0;max-width:100%}
+h1{font:700 22px/1.25 Inter,sans-serif;margin:0 0 6px}
+.lead{margin:0 0 20px;color:var(--sub);font-size:14px}
+.rail{position:sticky;top:20px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+.box h2{font:600 14px/1.3 Inter,sans-serif;margin:0 0 10px}
+.btn{display:block;width:100%;border:0;border-radius:12px;padding:11px 14px;font:600 14px Inter,sans-serif;cursor:pointer;background:var(--accent);color:#fff}
+.btn.ghost{background:var(--chip);color:var(--ink)}
+.btn:focus-visible,.tg input:focus-visible+span,.jump button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tg{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;padding:8px 0 2px;cursor:pointer;position:relative}
+.tg input{position:absolute;opacity:0}
+.tg span{width:38px;height:22px;border-radius:11px;background:var(--line);position:relative;transition:background .2s;flex:none}
+.tg span::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .2s}
+.tg input:checked+span{background:var(--accent)}.tg input:checked+span::after{transform:translateX(16px)}
+.clock{display:flex;justify-content:space-between;font-size:13px;color:var(--sub);margin-top:10px;font-variant-numeric:tabular-nums}
+.bar{height:4px;border-radius:2px;background:var(--line);margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--accent)}
+.jump{list-style:none;margin:0;padding:0}
+.jump li{border-top:1px solid var(--line)}.jump li:first-child{border-top:0}
+.jump button{all:unset;box-sizing:border-box;width:100%;display:flex;gap:10px;align-items:baseline;padding:7px 2px;font-size:13.5px;cursor:pointer;color:var(--ink)}
+.jump button:hover{color:var(--accent)}
+.jump b{font-weight:600;font-variant-numeric:tabular-nums;color:var(--sub);width:42px;flex:none}
+.jump li.on button{color:var(--accent)}.jump li.on b{color:var(--accent)}
+.sw{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;color:var(--sub)}
+.sw div{display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.sw i{display:block;width:76px;height:40px;border-radius:10px;border:1px solid var(--line)}
+.sw i.ln{height:12px;margin:14px 0}
+.faces{display:flex;gap:18px;align-items:center;font-size:12.5px;color:var(--sub)}
+.faces canvas{display:block;width:44px;height:44px;margin-bottom:4px}
+.note{font-size:13px;color:var(--sub);margin:0}
+
+/* phone */
+.stage{display:flex;flex-direction:column;align-items:center}
+.phone{width:406px;height:796px;border-radius:48px;border:8px solid #0E1530;overflow:hidden;position:relative;
+  box-shadow:0 24px 60px rgba(5,10,52,.2);background:#CFE4F4;isolation:isolate}
+
+.bg{position:absolute;inset:0}
+/* light gradient (animation 1) — CSS only, no image files */
+.bg-light{background:
+  radial-gradient(70% 38% at 22% 14%,#EEF3FA 0%,rgba(238,243,250,0) 72%),
+  radial-gradient(60% 34% at 92% 6%,#7FBBE6 0%,rgba(127,187,230,0) 70%),
+  radial-gradient(58% 30% at 0% 68%,#75B0D7 0%,rgba(117,176,215,0) 72%),
+  radial-gradient(52% 26% at 58% 100%,#6CAFD0 0%,rgba(108,175,208,0) 72%),
+  radial-gradient(60% 40% at 62% 46%,#CDE7F5 0%,rgba(205,231,245,0) 70%),
+  linear-gradient(165deg,#DEE9F6 0%,#C3E0F4 45%,#99CBE8 100%)}
+.bg-light .drift{position:absolute;inset:-20%;will-change:transform;animation:drift 22s ease-in-out infinite alternate;
+  background:radial-gradient(28% 18% at 72% 34%,rgba(150,200,236,.55),rgba(150,200,236,0) 70%),
+             radial-gradient(30% 16% at 28% 58%,rgba(255,255,255,.5),rgba(255,255,255,0) 70%)}
+@keyframes drift{to{transform:translate(-6%,4%) scale(1.06)}}
+.bg-light::after{content:"";position:absolute;inset:0;opacity:.16;mix-blend-mode:soft-light;pointer-events:none;
+  background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+/* dim: the light background darkens toward the dark universe during the dive */
+.bg-dim{opacity:0;will-change:opacity;background:
+  radial-gradient(70% 45% at 50% 45%,#1C3FC8 0%,rgba(28,63,200,0) 72%),
+  linear-gradient(180deg,#0A1A86 0%,#040C52 55%,#02062E 100%)}
+/* dark gradient (animation 2) */
+.bg-dark{opacity:0;will-change:opacity;background:
+  radial-gradient(34% 30% at 40% 0%,#0A1BA6 0%,rgba(10,27,166,0) 72%),
+  radial-gradient(70% 40% at 100% 100%,#0410D8 0%,rgba(4,16,216,0) 70%),
+  radial-gradient(46% 26% at 92% 6%,#00031C 0%,rgba(0,3,28,0) 75%),
+  radial-gradient(40% 50% at 0% 40%,#010530 0%,rgba(1,5,48,0) 72%),
+  linear-gradient(180deg,#020650 0%,#01064A 60%,#020766 100%)}
+
+canvas.full{position:absolute;inset:0;width:390px;height:780px;display:block}
+.copy{position:absolute;left:0;right:0;top:600px;text-align:center;padding:0 32px;will-change:opacity;z-index:3}
+.otitle{font:600 21px/1.35 var(--sf);color:#0B1A4A;margin:0}
+.ostatus{margin-top:12px;height:22px;display:flex;gap:8px;justify-content:center;align-items:center;font:500 14.5px var(--sf);color:#085CF0}
+.ostatus .spin{width:13px;height:13px;border-radius:50%;border:2px solid rgba(8,92,240,.22);border-top-color:#085CF0;animation:spin .9s linear infinite;flex:none}
+.ostatus.done .spin{animation:none;background:#085CF0;border-color:#085CF0}
+.ostatus span{transition:opacity .25s,transform .25s}.ostatus span.out{opacity:0;transform:translateY(-4px)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.hand{font:600 13px Inter,sans-serif;color:var(--sub);margin:0 0 10px;text-align:center}
+
+/* ---------- sequence 2 (dark tunnel + reveal) ---------- */
+#s2{position:absolute;inset:0;opacity:0;z-index:4;background:#02041a;overflow:hidden}
+#s2 .vig{position:absolute;inset:0;pointer-events:none;
+  background:
+   radial-gradient(115% 85% at 56% 40%,transparent 34%,rgba(8,16,72,.28) 56%,rgba(4,8,44,.62) 78%,rgba(2,4,28,.84) 100%),
+   radial-gradient(70% 45% at 0% 0%,rgba(6,2,24,.55),transparent 72%),
+   radial-gradient(70% 45% at 100% 0%,rgba(6,2,24,.45),transparent 72%),
+   radial-gradient(75% 45% at 0% 100%,rgba(6,2,24,.6),transparent 72%),
+   radial-gradient(75% 45% at 100% 100%,rgba(6,2,24,.55),transparent 72%)}
+#v{mix-blend-mode:screen;pointer-events:none}
+.backlight{position:absolute;left:195px;top:330px;width:460px;height:460px;margin:-230px 0 0 -230px;border-radius:50%;opacity:0;pointer-events:none;
+  background:radial-gradient(circle,#FFFFFF 0%,rgba(225,245,255,.95) 13%,rgba(175,233,253,.7) 27%,rgba(86,151,255,.38) 45%,rgba(56,131,240,.12) 62%,rgba(56,131,240,0) 72%)}
+.rays{position:absolute;left:195px;top:330px;width:760px;height:760px;margin:-380px 0 0 -380px;border-radius:50%;opacity:0;pointer-events:none;
+  background:repeating-conic-gradient(from 0deg,rgba(175,233,253,.20) 0deg 5deg,rgba(175,233,253,0) 5deg 18deg);
+  -webkit-mask-image:radial-gradient(circle,#000 8%,transparent 62%);mask-image:radial-gradient(circle,#000 8%,transparent 62%)}
+.hero{position:absolute;left:55px;top:150px;width:280px;height:376px;transform-origin:50% 100%}
+.hero .ped{position:absolute;left:0;bottom:12px;width:100%;height:9%;border-radius:50%;opacity:0;background:radial-gradient(closest-side,rgba(179,208,249,.7),transparent)}
+#wo{position:absolute;inset:0;width:100%;height:100%}
+.fflash{position:absolute;inset:0;opacity:0;pointer-events:none}
+.meta2{position:absolute;left:0;right:0;top:532px;text-align:center;padding:0 20px}
+.meta2 p{margin:0;opacity:0}
+.cap2{position:absolute;left:0;right:0;top:0;font:500 19px/26px var(--sf);color:#cfe0ff}
+.cap2.dots::after{content:"";display:inline-block;width:1.2em;text-align:left;animation:dots 1.2s steps(4) infinite}
+@keyframes dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+.lb2{font:600 17px/22px var(--sf);color:#AFE9FD}
+.nm2{margin-top:2px!important;font:800 58px/1.05 var(--sf);letter-spacing:-.02em;color:#fff;text-shadow:0 0 24px rgba(56,131,240,.7)}
+.sb2{margin-top:6px!important;font:500 18px/24px var(--sf);color:#cfe0ff;text-wrap:balance}
+.go2{position:absolute;left:40px;right:40px;top:690px;height:52px;border:0;border-radius:30px;background:#085CF0;color:#fff;font:600 17px/22px var(--sf);
+  cursor:pointer;opacity:0;pointer-events:none;box-shadow:0 10px 30px rgba(8,92,240,.45)}
+.go2.on{pointer-events:auto}
+.go2:focus-visible{outline:3px solid #AFE9FD;outline-offset:3px}
+.err3{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:32px;text-align:center;color:#0B1A4A;z-index:9;font:500 15px/1.5 var(--sf)}
+</style></head>
+<body>
+<main class="wrap">
+  <aside class="rail">
+    <h1>Option 3 · Tunnel</h1>
+    <p class="lead">A confetti swirl races round, slows down to show your answers, then pulls you into a light tunnel. Your iBommie appears as a backlit silhouette first, then the light turns on.</p>
+    <div class="box"><h2>Play</h2>
+      <button class="btn" id="replay" type="button">Replay</button>
+      <label class="tg">Slow motion (½ speed)<input type="checkbox" id="slow"><span></span></label>
+      <div class="clock"><span id="now">0.0s</span><span id="total"></span></div>
+      <div class="bar"><i id="prog"></i></div>
+    </div>
+    <div class="box"><h2>Jump to</h2><ul class="jump" id="jump"></ul></div>
+    <div class="box"><h2>Version</h2><p class="note" id="ver"></p></div>
+  </aside>
+
+  <section class="stage" aria-label="Animation preview">
+    <p class="hand" id="hand">Sequence 1 · swirl</p>
+    <div class="phone">
+      <div class="bg bg-light"><div class="drift"></div></div>
+      <div class="bg bg-dim" id="bgDim"></div>
+      <canvas class="full" id="c1" aria-label="Your answers swirling into your report"></canvas>
+      <canvas class="full" id="ov" aria-hidden="true"></canvas>
+      <div class="copy" id="copy">
+        <p class="otitle">Crafting the personalized<br>report just for you...</p>
+        <div class="ostatus" id="ostatus"><i class="spin"></i><span id="stText">Reading your answers…</span></div>
+      </div>
+      <section id="s2" aria-live="polite">
+        <canvas class="full" id="c2" aria-hidden="true"></canvas>
+        <div class="vig" id="vig"></div>
+        <canvas class="full" id="v" aria-hidden="true"></canvas>
+        <div class="rays" id="rays"></div>
+        <div class="backlight" id="bl"></div>
+        <div class="hero" id="hero"><div class="ped" id="ped"></div><canvas id="wo" width="370" height="497" aria-label="Your iBommie"></canvas></div>
+        <canvas class="full" id="fx" aria-hidden="true"></canvas>
+        <div class="meta2">
+          <p class="cap2 dots" id="cap">Finding your iBommie</p>
+          <p class="lb2" id="lb">Your iBommie match</p>
+          <p class="nm2" id="nm">Wo Wo</p>
+          <p class="sb2" id="sb">A natural networker with reflects intuition, charm, and insight.</p>
+        </div>
+        <button class="go2" id="go" type="button">Get Started</button>
+        <div class="fflash" id="flash"></div>
+      </section>
+      <div class="err3" id="err">This preview needs WebGL, which isn't available in this browser.</div>
+    </div>
+  </section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="wowo.js"></script>
+<script>
+/* =====================================================================
+   Option 3 · Tunnel — CONFIG (edit this block)
+   ===================================================================== */
+const CHART3 = {
+  version: 'Option 3 · Tunnel 1.3 · 2 Dec 2026',
+  line: '#5697FF', lineWidth: 1.5,
+  confetti: { count: 130, radius: 1.1, size: 1.6,   // fewer pieces, each 1.6× bigger
+    palette: ['#2E63B8','#1CB5B2','#58B8F4','#F36B8A','#FFC61A','#E2B21A','#8C73C7','#E82D58','#2C7A43','#085CF0','#5697FF','#6F4A2F'] },
+  wowo: { color: '#3883F0', name: 'Wo Wo' },
+  tunnel: { count: 520, size: 1.6 },   // sequence 2 tunnel: same confetti pieces, stretched along the tunnel
+  // sequence 1 (ms from start)
+  timing: {
+    zoomIn: 1300,       // swirl flies in from far away
+    fastEnd: 1650,      // fast swirl: one spin
+    slowStart: 2000,    // slowed to a full, slow ring — the 20 labels show from here
+    slowEnd: 10000,     // 8s of slow motion, then the ring becomes a wormhole funnel
+    enterEnd: 12000,    // camera has dived into the funnel: sequence 2 starts
+    revFast: 1800,      // ms per turn while fast
+    revSlow: 8000,      // ms per turn in slow motion (each label passes the front once)
+    revEnter: 3200,     // spin while diving (slow, so the streaks stay straight)
+    funnelDepth: 6.5,   // wormhole funnel length (world units)
+  },
+  // sequence 2 (ms after enterEnd)
+  seq2: { hud: 0, rampStart: 300, rampEnd: 1700, whiteEnd: 2100, flashEnd: 2600, silIn: 2150, guessText: 2350, reveal: 3300, end: 6000 },
+  groups: [
+    {name:'Your answers',       color:'#2E63B8', labels:['Q1','Q2','Q3','Q4']},
+    {name:'Your details',       color:'#6F4A2F', labels:['Name','Birth date']},
+    {name:'Personality traits', color:'#1CB5B2', labels:['Leader','Curious','Calm','Caring']},
+    {name:'Energy colors',      colors:['#58B8F4','#F36B8A','#FFC61A'], labels:['Sky','Pink','Gold']},
+    {name:'Bommie match',       colors:['#E2B21A','#2E63B8','#2C7A43'], labels:['Yaya','Wowo','Momo']},
+    {name:'Insight lenses',     color:'#8C73C7', labels:['Strengths','Growth']},
+    {name:'Writing rules',      color:'#E82D58', labels:['Warm tone','Plain words']},
+  ],
+  stages: [[0,'Reading your answers…'],[3400,'Finding your personality traits…'],[4800,'Mapping your energy colors…'],
+           [6200,'Matching you with a Bommie…'],[7600,'Applying insight lenses…'],[8800,'Writing your report…'],[10000,'Your report is ready']],
+};
+</script>
+
+<script>
+/* =====================================================================
+   Option 3 · Tunnel — ENGINE (everything is a function of time t, so
+   jumping and slow motion are exact)
+   ===================================================================== */
+const Tunnel3 = (() => {
+const C = CHART3, TM = C.timing, S2 = C.seq2, $ = id => document.getElementById(id);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const W = 390, H = 780, DPR = Math.min(window.devicePixelRatio || 1, 2), TAU = Math.PI * 2;
+const cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k;
+const eOut = x => 1 - (1 - x) ** 3, eIn = x => x * x * x, eIO = x => x < .5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2;
+const eBack = (x, k = 1.9) => 1 + (k + 1) * (x - 1) ** 3 + k * (x - 1) ** 2;
+const sstep = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
+const rng = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let x = Math.imul(s ^ s >>> 15, 1 | s); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; };
+const T2 = TM.enterEnd, END = T2 + S2.end;
+const hexRGB = h => { const n = parseInt(h.slice(1), 16); return [n >> 16, n >> 8 & 255, n & 255]; };
+const rgba = (h, a) => { const [r, g, b] = hexRGB(h); return `rgba(${r},${g},${b},${a})`; };
+
+let r1, r2;
+try { r1 = new THREE.WebGLRenderer({ canvas: $('c1'), antialias: true, alpha: true }); r2 = new THREE.WebGLRenderer({ canvas: $('c2'), antialias: true }); }
+catch (e) { $('err').style.display = 'flex'; return null; }
+[r1, r2].forEach(r => { r.setPixelRatio(DPR); r.setSize(W, H, false); });
+r1.setClearColor(0x000000, 0);
+
+/* ---------- time tables (integrals of speed) ---------- */
+function table(from, to, step, f) { const n = Math.ceil((to - from) / step) + 2, a = new Float64Array(n); for (let i = 1; i < n; i++) a[i] = a[i - 1] + f(from + (i - .5) * step) * step; return t => { const x = (t - from) / step, i = Math.max(0, Math.min(n - 2, Math.floor(x))), k = cl(x - i); return a[i] + (a[i + 1] - a[i]) * k; }; }
+const wF = TAU / TM.revFast, wS = TAU / TM.revSlow, wE = TAU / TM.revEnter;
+const omega = t => t < TM.fastEnd ? wF : t < TM.slowStart ? lerp(wF, wS, eOut((t - TM.fastEnd) / (TM.slowStart - TM.fastEnd)))
+  : t < TM.slowEnd ? wS : lerp(wS, wE, eIn(cl((t - TM.slowEnd) / (TM.enterEnd - TM.slowEnd))));
+const ANG = table(0, END, 5, t => omega(t) * (reduce ? .25 : 1));
+
+/* ================= SEQUENCE 1 · confetti swirl ================= */
+const sc1 = new THREE.Scene(), cam1 = new THREE.PerspectiveCamera(50, W / H, .02, 100);
+const FOCAL = (H / 2) / Math.tan(25 * Math.PI / 180);
+const pivot = new THREE.Group(), ring = new THREE.Group(); sc1.add(pivot); pivot.add(ring);
+const N = C.confetti.count, R = C.confetti.radius, rnd = rng(20261202);
+const NODES = []; C.groups.forEach(g => g.labels.forEach((l, i) => NODES.push({ label: l, color: g.colors ? g.colors[i] : g.color })));
+const STEP = Math.floor(N / NODES.length);
+const P = [];
+for (let i = 0; i < N; i++) {
+  const ni = i % STEP === 0 ? i / STEP : -1, node = ni >= 0 && ni < NODES.length ? NODES[ni] : null;
+  P.push({ u: (i + rnd() * .8) / N, node, rj: (rnd() - .5) * .26, hj: (rnd() - .5) * .22,
+    len: (node ? .16 : .06 + rnd() * .09) * C.confetti.size, wid: (node ? .055 : .022 + rnd() * .02) * C.confetti.size,
+    roll: rnd() * TAU, rs: (rnd() - .5) * .006, k: rnd(), color: node ? node.color : C.confetti.palette[i % C.confetti.palette.length] });
+}
+const inst = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, transparent: true, opacity: .96 }), N);
+const col = new THREE.Color(); P.forEach((p, i) => inst.setColorAt(i, col.set(p.color))); inst.instanceColor.needsUpdate = true;
+ring.add(inst);
+const dummy = new THREE.Object3D(); dummy.rotation.order = 'YXZ';
+const v3 = new THREE.Vector3();
+
+const S0 = 2.5;   // comet arc length (radians) during the fast spin
+// angle of a piece: while the comet opens into the full ring, pieces only ever move forward (clockwise)
+const angOf = (th, u, sl, comet) => th - S0 * Math.pow(u, comet > .01 ? 1 + .3 * comet : 1) + (TAU * (1 - 1 / N) - S0) * sl * (1 - u);
+function ringPose(t) {
+  const ZI = TM.zoomIn, f = cl(t / ZI), sl = eIO(cl((t - TM.fastEnd) / (TM.slowStart - TM.fastEnd)));
+  const F = cl((t - TM.slowEnd) / (TM.enterEnd - TM.slowEnd));     // 0 → 1 across the dive
+  const fun = eIO(cl(F / .4));               // ring stretches into a funnel
+  const al = eIO(cl((F - .12) / .58));       // camera swings round to look down the funnel
+  const fly = eIn(cl((F - .1) / .9));        // and flies in
+  let z = t < ZI ? lerp(-15, -4.8, eOut(f)) : lerp(-4.8, -6, eIO(cl((t - ZI) / (TM.slowStart - ZI + 300))));
+  z += .18 * Math.sin(t * .0005) * sl * (1 - fun);
+  z = lerp(z, 3.8, fly);
+  const y = lerp(t < ZI ? lerp(2.2, .5, eOut(f)) : .5, 0, al), x = t < ZI ? lerp(-.9, 0, eOut(f)) : 0;
+  const tilt = lerp(lerp(.5, .82, sl), Math.PI / 2, al), roll = lerp(lerp(-.38, -.1, sl), 0, al);
+  const yaw = -.75 * fun * (1 - al);         // side view first (like the reference), then straight down the axis
+  return { x, y, z, tilt, roll, yaw, sl, fun, al, fly, F, camRoll: .22 * Math.sin(Math.PI * al) };
+}
+const vX = new THREE.Vector3(), vY = new THREE.Vector3(), vZ = new THREE.Vector3(), vT = new THREE.Vector3(), vA = new THREE.Vector3(), M4 = new THREE.Matrix4();
+function drawSeq1(t) {
+  const ps = ringPose(t), th = ANG(t), w = omega(t) / wF;
+  pivot.position.set(ps.x, ps.y, ps.z); pivot.rotation.set(0, ps.yaw, 0); ring.rotation.set(ps.tilt, 0, ps.roll); cam1.rotation.z = ps.camRoll;
+  const spread = lerp(2.5, TAU * (1 - 1 / N), ps.sl), comet = 1 - ps.sl, blur = reduce ? 0 : cl(w * 1.4, 0, 1.6) * (1 - ps.fun);
+  const grow = eOut(cl(t / 450)), fun = ps.fun, D = TM.funnelDepth, flow = ps.F > 0 ? (t - TM.slowEnd) / 1000 * .42 : 0;
+  for (let i = 0; i < N; i++) {
+    const p = P[i], a = angOf(th, p.u, ps.sl, comet), r = R + p.rj, ca = Math.cos(a), sa = Math.sin(a);
+    // ring position → wormhole funnel position (wide mouth, narrow throat, pieces flowing toward the throat)
+    let px = ca * r, py = p.hj, pz = sa * r, len = p.len, wid = p.wid;
+    vT.set(-sa, 0, ca);
+    if (fun > 0) {
+      const sF = (p.k + flow) % 1, k1 = 1 - sF, fr = r * (.18 + .82 * k1 ** 2.2), dr = -r * .82 * 2.2 * k1 ** 1.2;
+      px = lerp(px, ca * fr, fun); py = lerp(py, -sF * D, fun); pz = lerp(pz, sa * fr, fun);
+      vA.set(ca * dr, -D, sa * dr).normalize(); vT.lerp(vA, fun);
+      len *= 1 + fun * (3 + 5 * ps.fly); wid *= 1 - .35 * fun;
+    }
+    vX.copy(vT).normalize();                                              // long side follows the motion
+    vZ.set(ca, 0, sa); vZ.addScaledVector(vX, -vZ.dot(vX)).normalize();   // face the axis
+    vY.crossVectors(vZ, vX);
+    const rl = (p.roll + t * p.rs * (.3 + w)) * (1 - fun), cr = Math.cos(rl), sr = Math.sin(rl);
+    const zx = vZ.x * cr + vY.x * sr, zy = vZ.y * cr + vY.y * sr, zz = vZ.z * cr + vY.z * sr; vZ.set(zx, zy, zz); vY.crossVectors(vZ, vX);
+    const tail = 1 - .6 * p.u * comet, sc = tail * grow;
+    const L = len * (1 + blur * (p.node ? .6 : 1.2)) * sc, Wd = wid * sc;
+    M4.makeBasis(vX.multiplyScalar(L), vY.multiplyScalar(Wd), vZ); M4.setPosition(px, py, pz); inst.setMatrixAt(i, M4);
+  }
+  inst.instanceMatrix.needsUpdate = true;
+  r1.render(sc1, cam1);
+  ring.updateMatrixWorld();
+  return ps;
+}
+
+/* overlay: lines + pill labels during slow motion */
+const ov = $('ov'), ox = ov.getContext('2d'); ov.width = W * DPR; ov.height = H * DPR;
+const SF = getComputedStyle(document.documentElement).getPropertyValue('--sf') || 'Inter, sans-serif';
+function scr(v) { v.project(cam1); return { x: (v.x + 1) / 2 * W, y: (1 - v.y) / 2 * H }; }
+function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+function drawOverlay(t, ps) {
+  ox.setTransform(DPR, 0, 0, DPR, 0, 0); ox.clearRect(0, 0, W, H);
+  const show = cl((t - TM.slowStart + 300) / 600) * (1 - cl((t - TM.slowEnd) / 350));
+  if (show <= 0) return;
+  const th = ANG(t), spread = TAU * (1 - 1 / N), c0 = scr(v3.set(0, 0, 0).applyMatrix4(ring.matrixWorld));
+  const dc = -v3.set(0, 0, 0).applyMatrix4(ring.matrixWorld).z, cand = [];
+  P.forEach(p => {
+    if (!p.node) return;
+    const a = angOf(th, p.u, 1, 0), r = R + p.rj;
+    v3.set(Math.cos(a) * r, p.hj, Math.sin(a) * r).applyMatrix4(ring.matrixWorld);
+    const depth = -v3.z, f = (dc - depth) / (R * Math.sin(ps.tilt));
+    const al = cl((f - .05) / .4) * show; if (al <= .02) return;
+    cand.push({ p, f, al, s: scr(v3) });
+  });
+  cand.sort((a, b) => b.f - a.f);
+  ox.font = `600 11.5px ${SF}`; ox.textBaseline = 'middle';
+  const boxes = [];
+  for (const c of cand) {
+    let dx = c.s.x - c0.x, dy = c.s.y - c0.y; const L = Math.hypot(dx, dy) || 1; dx /= L; dy /= L;
+    const tw = ox.measureText(c.p.node.label).width, pw = tw + 30, ph = 24, gap = 26 + 10 * Math.abs(dy);
+    let ax = c.s.x + dx * gap, ay = c.s.y + dy * gap + (dy > 0 ? 6 : -6);
+    const right = dx >= -.15; let bx = right ? ax : ax - pw; bx = cl(bx, 10, W - 10 - pw); const by = cl(ay - ph / 2, 70, 560);
+    const box = { x: bx - 3, y: by - 3, w: pw + 6, h: ph + 6 };
+    if (boxes.some(o => box.x < o.x + o.w && o.x < box.x + box.w && box.y < o.y + o.h && o.y < box.y + box.h)) continue;
+    boxes.push(box);
+    const ex = cl(c.s.x, bx, bx + pw) === c.s.x ? c.s.x : (c.s.x < bx ? bx : bx + pw), ey = by + ph / 2;
+    const a = c.al;
+    // line
+    ox.strokeStyle = rgba(C.line, .9 * a); ox.lineWidth = C.lineWidth; ox.beginPath(); ox.moveTo(c.s.x, c.s.y); ox.lineTo(ex, ey); ox.stroke();
+    ox.fillStyle = rgba(C.line, a); ox.beginPath(); ox.arc(c.s.x, c.s.y, 3, 0, TAU); ox.fill();
+    // pill
+    ox.save(); ox.shadowColor = `rgba(5,10,52,${.14 * a})`; ox.shadowBlur = 10; ox.shadowOffsetY = 3;
+    ox.fillStyle = `rgba(255,255,255,${.94 * a})`; rr(ox, bx, by, pw, ph, ph / 2); ox.fill(); ox.restore();
+    ox.strokeStyle = rgba(c.p.node.color, .55 * a); ox.lineWidth = 1; rr(ox, bx + .5, by + .5, pw - 1, ph - 1, ph / 2 - .5); ox.stroke();
+    ox.fillStyle = rgba(c.p.node.color, a); ox.beginPath(); ox.arc(bx + 12, by + ph / 2, 3.6, 0, TAU); ox.fill();
+    ox.fillStyle = `rgba(11,26,74,${a})`; ox.textAlign = 'left'; ox.fillText(c.p.node.label, bx + 21, by + ph / 2 + .5);
+  }
+}
+
+/* ================= SEQUENCE 2 · tunnel (from your tunnel prototype) ================= */
+const sc2 = new THREE.Scene(); sc2.background = new THREE.Color('#02041a'); sc2.fog = new THREE.Fog(0x000000, 18, 75);
+const cam2 = new THREE.PerspectiveCamera(72, W / H, .1, 200);
+const add = THREE.AdditiveBlending, LZ = 80, r2nd = rng(77);
+function radTex(stops) { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'); const g = x.createRadialGradient(128, 128, 0, 128, 128, 128); stops.forEach(s => g.addColorStop(s[0], s[1])); x.fillStyle = g; x.fillRect(0, 0, 256, 256); return new THREE.CanvasTexture(c); }
+const glowT = radTex([[0, 'rgba(255,255,255,1)'], [.2, 'rgba(255,255,255,.7)'], [.5, 'rgba(255,255,255,.15)'], [1, 'rgba(255,255,255,0)']]);
+const orbT = radTex([[0, '#ffffff'], [.38, 'rgba(226,240,255,1)'], [.5, 'rgba(150,190,255,.65)'], [.62, 'rgba(90,140,255,.2)'], [1, 'rgba(60,110,255,0)']]);
+const curve = (z, t) => [Math.sin(z * .045 + t * .35) * 1.6 - Math.sin(t * .35) * 1.6, Math.cos(z * .035 + t * .27) * 1.1 - Math.cos(t * .27) * 1.1];
+const rings = [];
+/* the tunnel wall is made of the same confetti as sequence 1: iBommie-colour pieces, stretched into streaks
+   along the tunnel, each with a soft glow copy behind it so it shines on dark */
+const TN = C.tunnel.count, tr = rng(99), TD = [];
+for (let i = 0; i < TN; i++) TD.push({ a: tr() * TAU, r: 2.5 + tr() * 2.1, z0: -tr() * LZ, len: (.45 + tr() * .8) * C.tunnel.size, wid: (.07 + tr() * .07) * C.tunnel.size,
+  tw: (tr() - .5) * .6, base: new THREE.Color(C.confetti.palette[i % C.confetti.palette.length]) });
+const tunM = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, transparent: true, opacity: .95, depthWrite: false }), TN);
+const tunG = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, transparent: true, opacity: .2, blending: add, depthWrite: false }), TN);
+sc2.add(tunG, tunM);
+TD.forEach((d, i) => { tunM.setColorAt(i, d.base); tunG.setColorAt(i, d.base); });
+const qX = new THREE.Vector3(), qY = new THREE.Vector3(), qZ = new THREE.Vector3(), Q4 = new THREE.Matrix4(), tc2 = new THREE.Color();
+function drawTunnel(dist, tc, x, sb, tint, boost) {
+  if (!TN) return;
+  const turn = -(.12 * x + .04 * sb), stretch = 1 + .3 * (boost - 1);
+  for (let i = 0; i < TN; i++) {
+    const d = TD[i], z = wrapZ(d.z0 + dist), [cx, cy] = curve(z, tc), a = d.a + turn, ca = Math.cos(a), sa = Math.sin(a);
+    qX.set(-sa * d.tw, ca * d.tw, 1).normalize();                         // along the tunnel, slightly twisted
+    qZ.set(ca, sa, 0); qZ.addScaledVector(qX, -qZ.dot(qX)).normalize();  // facing the tunnel's centre
+    qY.crossVectors(qZ, qX);
+    const px = ca * d.r + cx, py = sa * d.r + cy, L = d.len * stretch;
+    Q4.makeBasis(qX.clone().multiplyScalar(L), qY.clone().multiplyScalar(d.wid), qZ); Q4.setPosition(px, py, z); tunM.setMatrixAt(i, Q4);
+    Q4.makeBasis(qX.multiplyScalar(L * 1.15), qY.multiplyScalar(d.wid * 3.4), qZ); Q4.setPosition(px, py, z); tunG.setMatrixAt(i, Q4);
+    tc2.copy(d.base).lerp(target, tint * .8); tunM.setColorAt(i, tc2); tunG.setColorAt(i, tc2);
+  }
+  tunM.instanceMatrix.needsUpdate = tunG.instanceMatrix.needsUpdate = true; tunM.instanceColor.needsUpdate = tunG.instanceColor.needsUpdate = true;
+}
+const softMat = (c, o) => { const m = new THREE.ShaderMaterial({ uniforms: { c: { value: c }, o: { value: o } }, transparent: true, depthWrite: false, blending: add,
+  vertexShader: 'varying float f;varying vec2 vU;varying float dz;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);vec3 n=normalize(normalMatrix*normal);f=abs(dot(n,normalize(-mv.xyz)));vU=uv;dz=-mv.z;gl_Position=projectionMatrix*mv;}',
+  fragmentShader: 'uniform vec3 c;uniform float o;varying float f;varying vec2 vU;varying float dz;void main(){float a=o*pow(f,2.5)*pow(sin(vU.x*3.14159),1.5)*(1.-smoothstep(18.,70.,dz))*smoothstep(0.,3.,dz);gl_FragColor=vec4(c*a,a);}' });
+  m.color = m.uniforms.c.value; return m; };
+for (let i = 0; i < 40; i++) {
+  const r = 4.8 + r2nd() * 1.8, arc = .6 + r2nd() * 2.2, base = new THREE.Color([0x2E63B8, 0x3883F0, 0x1CB5B2, 0x5697FF][i % 4]);   // blue wall glow (was violet)
+  const m1 = softMat(base.clone(), .25 + r2nd() * .25), m2 = new THREE.MeshBasicMaterial({ color: base.clone(), transparent: true, opacity: .18, blending: add, depthWrite: false });
+  const g = new THREE.Group(); g.add(new THREE.Mesh(new THREE.TorusGeometry(r, .55 + r2nd() * .45, 12, 64, arc), m1), new THREE.Mesh(new THREE.TorusGeometry(r - .12, .03, 4, 40, arc * .6), m2));
+  g.userData = { z0: -r2nd() * LZ, rz: r2nd() * TAU, base, spin: .05 + r2nd() * .15, mats: [m1, m2] }; sc2.add(g); rings.push(g);
+}
+const SN = 600, sp = new Float32Array(SN * 3), sd = [];
+for (let i = 0; i < SN; i++) { const a = r2nd() * TAU, r = .4 + r2nd() * 3.6; sd.push([Math.cos(a) * r, Math.sin(a) * r, -r2nd() * LZ]); }
+const sgeo = new THREE.BufferGeometry(); sgeo.setAttribute('position', new THREE.BufferAttribute(sp, 3));
+sc2.add(new THREE.Points(sgeo, new THREE.PointsMaterial({ size: .1, map: glowT, transparent: true, blending: add, depthWrite: false, color: 0xffffff })));
+const orbM = new THREE.SpriteMaterial({ map: orbT, blending: add, depthWrite: false, transparent: true, fog: false, color: 0xffffff }), orb = new THREE.Sprite(orbM); sc2.add(orb);
+const target = new THREE.Color(C.wowo.color), tmp = new THREE.Color();
+const s2t = t => (t - T2) / 1000;   // seconds into sequence 2
+const bA = S2.rampStart / 1000, bB = S2.rampEnd / 1000, bC = S2.whiteEnd / 1000;
+const boostAt = x => x < 0 ? 4 : x < bA ? lerp(4, 2.6, x / bA) : x < bB ? lerp(2.6, 5, sstep((x - bA) / (bB - bA))) : x < bC ? 5 : lerp(5, .3, eOut(cl((x - bC) / .9)));
+const SB = table(-3, S2.end / 1000 + 1, .005, x => boostAt(x) * (reduce ? .35 : 1));
+const wrapZ = z => { z = ((z - 2) % LZ + LZ) % LZ; return z - LZ + 2; };
+function drawSeq2(t) {
+  const x = s2t(t), sb = SB(x), tc = x * (reduce ? .2 : 1) + 3, sway = reduce ? 0 : 1, dist = 9 * sb;
+  const tint = sstep((x * 1000 - S2.rampStart) / (S2.rampEnd - S2.rampStart)), orbGrow = sstep((x * 1000 - S2.rampEnd) / (S2.whiteEnd - S2.rampEnd));
+  drawTunnel(dist, tc, x, sb, tint, boostAt(x));
+  for (const g of rings) { const u = g.userData; const z = wrapZ(u.z0 + dist); const [cx, cy] = curve(z, tc); g.position.set(cx, cy, z);
+    g.rotation.z = u.rz - u.spin * (.6 * x + .3 * sb); tmp.copy(u.base).lerp(target, tint * .85); u.mats[0].color.copy(tmp); u.mats[1].color.copy(tmp); }
+  for (let i = 0; i < SN; i++) { const d = sd[i], z = wrapZ(d[2] + dist * 1.2), [cx, cy] = curve(z, tc); sp[i * 3] = d[0] + cx; sp[i * 3 + 1] = d[1] + cy; sp[i * 3 + 2] = z; }
+  sgeo.attributes.position.needsUpdate = true;
+  const [qx, qy] = curve(-48, tc); orb.position.set(qx + 1.1 * (1 - orbGrow), qy + .6 * (1 - orbGrow), -48 + orbGrow * 30); orb.scale.setScalar(22 + orbGrow * 40);
+  orbM.color.set(0xffffff).lerp(target, tint * .6);
+  cam2.rotation.z = Math.sin(tc * .25) * .12 * sway; cam2.position.x = Math.sin(tc * .3) * .25 * sway;
+  r2.render(sc2, cam2);
+  drawEdges(tc, 1 - orbGrow);
+  return { tint, orbGrow };
+}
+/* edge streaks (from your prototype) */
+const vc = $('v'), vx = vc.getContext('2d'); vc.width = W / 2; vc.height = H / 2;
+const VCOL = ['86,151,255', '56,131,240', '28,181,178', '120,170,255'], STREAKS = [];   // blue edge streaks (was violet)
+for (let i = 0; i < 16; i++) { const refl = i % 3 === 0; STREAKS.push({ refl, r: .78 + r2nd() * .32, sq: .82 + r2nd() * .25, tilt: (r2nd() - .5) * .5, a: r2nd() * TAU, len: .35 + r2nd() * (refl ? .6 : 1.1), sp: (.03 + r2nd() * .06),   // all clockwise
+  c: refl ? '205,230,255' : VCOL[i % 4], o: refl ? .3 + r2nd() * .2 : .2 + r2nd() * .18, w: refl ? 1 + r2nd() : 8 + r2nd() * 14, b: refl ? 6 : 26 + r2nd() * 20, f: .4 + r2nd() * .8, p: r2nd() * TAU, segs: 2 + Math.floor(r2nd() * 3) }); }
+function drawEdges(t, dim) {
+  const w = vc.width, h = vc.height; vx.clearRect(0, 0, w, h); if (dim <= 0) return;
+  const cx = w * .56, cy = h * .4, Rr = Math.hypot(w, h) * .52, u = w / 200; vx.lineCap = 'round';
+  for (const s of STREAKS) { const a0 = s.a + t * s.sp, seg = s.len / s.segs, flick = .65 + .35 * Math.sin(t * s.f + s.p);
+    for (let k = 0; k < s.segs; k++) { const st = a0 + k * seg, len = seg * (.55 + .4 * Math.sin(s.p + k * 2.1) ** 2), wob = 1 + .04 * Math.sin(t * .5 + k + s.p);
+      vx.beginPath(); vx.ellipse(cx, cy, Rr * s.r * wob, Rr * s.r * s.sq * wob, s.tilt, st, st + len);
+      vx.strokeStyle = `rgba(${s.c},${s.o * flick * dim})`; vx.lineWidth = s.w * u * (.7 + .3 * Math.sin(k + s.p)); vx.shadowColor = `rgba(${s.c},${.7 * dim})`; vx.shadowBlur = s.b * u; vx.stroke(); } }
+}
+
+/* ---------- Wo Wo: backlit silhouette → light on ---------- */
+const FR = Player.FR.map(src => { const i = new Image(); i.src = src; return i; }), DUR = Player.DUR, CUM = [0];
+DUR.forEach(d => CUM.push(CUM[CUM.length - 1] + d)); const WAVE = CUM[CUM.length - 1];
+const wo = $('wo'), wx = wo.getContext('2d'), fx = $('fx'), fxx = fx.getContext('2d'); fx.width = W * DPR; fx.height = H * DPR;
+const SPARK = Array.from({ length: 46 }, (_, i) => { const q = rng(500 + i); return { a: q() * TAU, d: 90 + q() * 150, s: 2 + q() * 3.5, c: ['#F3D483','#EE3A62','#9B6DDB','#54D47B','#48E0D8','#86CAFB','#3883F0','#E6A942','#FFFFFF'][i % 9], w: q() * 300 }; });
+function frameAt(ms) { if (ms <= 0) return 0; const loop = WAVE + 1600, m = ms % loop; if (m >= WAVE) return 0; let i = 0; while (i < DUR.length - 1 && CUM[i + 1] <= m) i++; return i; }
+let lastFilter = '';
+function drawReveal(t) {
+  const e = t - T2, rv = e - S2.reveal;
+  const silIn = eOut(cl((e - S2.silIn) / 900)), light = sstep(rv / 750);   // light: 0 = backlit silhouette, 1 = fully lit
+  // Wo Wo frame + darkening
+  const im = FR[frameAt(rv - 150)];
+  wx.clearRect(0, 0, 370, 497);
+  if (silIn > 0 && im.complete) {
+    wx.globalCompositeOperation = 'source-over'; wx.drawImage(im, 0, 0, 370, 497);
+    if (light < 1) { wx.globalCompositeOperation = 'source-atop'; wx.fillStyle = `rgba(6,10,46,${1 - light})`; wx.fillRect(0, 0, 370, 497); wx.globalCompositeOperation = 'source-over'; }
+  }
+  const k = 1 - light, f = `drop-shadow(0 0 1.5px rgba(235,246,255,${(.95 * k).toFixed(2)})) drop-shadow(0 0 14px rgba(175,233,253,${(.75 * k + .12).toFixed(2)}))`;
+  if (f !== lastFilter) { wo.style.filter = f; lastFilter = f; }
+  const hero = $('hero'), float = reduce ? 0 : Math.sin(e / 650) * 4, pop = rv > 0 ? 1 + .07 * Math.sin(Math.PI * cl(rv / 520)) : 1;
+  hero.style.opacity = silIn; hero.style.transform = `translateY(${(1 - silIn) * 24 + float}px) scale(${((.9 + .1 * silIn) * pop).toFixed(4)})`;
+  $('ped').style.opacity = (.4 * light).toFixed(3);
+  // backlight: strong behind the silhouette, softens to a halo once lit
+  const pulse = 1 + .05 * Math.sin(e / 420);
+  $('bl').style.opacity = (silIn * lerp(1, .5, light)).toFixed(3); $('bl').style.transform = `scale(${(lerp(1.05, .92, light) * pulse).toFixed(3)})`;
+  $('rays').style.opacity = (silIn * lerp(.9, .45, light)).toFixed(3); $('rays').style.transform = `rotate(${(e * .006).toFixed(2)}deg)`;
+  // sparkle burst as the light turns on
+  fxx.setTransform(DPR, 0, 0, DPR, 0, 0); fxx.clearRect(0, 0, W, H);
+  const u = rv / 1300;
+  if (u > 0 && u < 1) {
+    const cx = 195, cy = 330;
+    const g = fxx.createRadialGradient(cx, cy, 0, cx, cy, 240); const fa = .75 * Math.sin(Math.PI * cl(rv / 450));
+    g.addColorStop(0, `rgba(255,255,255,${fa})`); g.addColorStop(.4, `rgba(175,233,253,${fa * .45})`); g.addColorStop(1, 'rgba(175,233,253,0)');
+    fxx.fillStyle = g; fxx.fillRect(0, 0, W, H);
+    for (const s of SPARK) { const q = eOut(cl((rv - s.w * .3) / 1000)); if (q <= 0) continue; const x = cx + Math.cos(s.a) * s.d * q, y = cy + Math.sin(s.a) * s.d * q * .9, al = 1 - q;
+      fxx.fillStyle = s.c; fxx.globalAlpha = al; fxx.beginPath(); const z = s.s * (1 - .4 * q); fxx.moveTo(x, y - z * 2); fxx.quadraticCurveTo(x, y, x + z * 2, y); fxx.quadraticCurveTo(x, y, x, y + z * 2); fxx.quadraticCurveTo(x, y, x - z * 2, y); fxx.quadraticCurveTo(x, y, x, y - z * 2); fxx.fill(); }
+    fxx.globalAlpha = 1;
+  }
+  // text
+  const capA = cl((e - S2.hud) / 400) * (1 - cl((e - S2.rampEnd) / 400)), guessA = cl((e - S2.guessText) / 500) * (1 - cl((rv + 100) / 300));
+  const cap = $('cap'); const guessing = e > S2.whiteEnd;
+  if (cap.dataset.m !== String(guessing)) { cap.dataset.m = String(guessing); cap.textContent = guessing ? "Who's your iBommie?" : 'Finding your iBommie'; cap.classList.toggle('dots', !guessing); }
+  cap.style.opacity = (guessing ? guessA : capA).toFixed(3);
+  [['lb', 500], ['nm', 650], ['sb', 800]].forEach(([id, d]) => { const q = eOut(cl((rv - d) / 500)); $(id).style.opacity = q.toFixed(3); $(id).style.transform = `translateY(${((1 - q) * 14).toFixed(1)}px)`; });
+  const gq = eOut(cl((rv - 1150) / 500)), go = $('go'); go.style.opacity = gq.toFixed(3); go.style.transform = `translateY(${((1 - gq) * 20).toFixed(1)}px)`; go.classList.toggle('on', gq > .9);
+  // white-out flash from the tunnel orb, then the tunnel dims behind the silhouette
+  const fl = e < S2.rampEnd ? 0 : e < S2.whiteEnd ? sstep((e - S2.rampEnd) / (S2.whiteEnd - S2.rampEnd)) : 1 - sstep((e - S2.whiteEnd) / (S2.flashEnd - S2.whiteEnd));
+  const flash = $('flash'); flash.style.opacity = fl.toFixed(3);
+  flash.style.background = `radial-gradient(circle at 50% 42%,#fff 0%,#fff 25%,${C.wowo.color} 78%)`;
+  const dimT = cl((e - S2.whiteEnd) / 700); $('c2').style.opacity = lerp(1, .5, dimT).toFixed(3); $('v').style.opacity = lerp(1, .35, dimT).toFixed(3);
+}
+
+/* ---------- page bits that follow the timeline ---------- */
+const copy = $('copy'), dim = $('bgDim'), s2 = $('s2'), stText = $('stText'), ost = $('ostatus');
+let stageIdx = -1;
+function ui(t, ps) {
+  copy.style.opacity = (1 - cl((t - TM.slowEnd - 100) / 500)).toFixed(3);
+  let si = 0; C.stages.forEach((s, i) => { if (t >= s[0]) si = i; });
+  if (si !== stageIdx) { stageIdx = si; stText.classList.add('out'); setTimeout(() => { stText.textContent = C.stages[si][1]; stText.classList.remove('out'); }, 200); ost.classList.toggle('done', si === C.stages.length - 1); }
+  // light → dark in two soft steps: the light background deepens to navy blue, then the tunnel
+  // fades in from the funnel's throat with a very soft edge (no visible circle)
+  const F = cl((t - TM.slowEnd) / (TM.enterEnd - TM.slowEnd));
+  dim.style.opacity = eIO(cl(F / .7)).toFixed(3);
+  const sa = eIO(cl((F - .3) / .6));
+  if (sa <= 0) { s2.style.opacity = 0; return; }
+  s2.style.opacity = sa.toFixed(3);
+  let m = 'none';
+  if (t < TM.enterEnd && ps) {
+    const c0 = scr(v3.set(0, -TM.funnelDepth, 0).applyMatrix4(ring.matrixWorld)), rad = lerp(90, 1500, eIO(cl((F - .28) / .72)));
+    const cx = cl(c0.x, -200, W + 200).toFixed(1), cy = cl(c0.y, -200, H + 200).toFixed(1);
+    m = `radial-gradient(circle at ${cx}px ${cy}px, #000 ${(rad * .3).toFixed(1)}px, transparent ${rad.toFixed(1)}px)`;
+  }
+  s2.style.maskImage = m; s2.style.webkitMaskImage = m;
+}
+
+/* ---------- clock ---------- */
+let t = 0, last = 0, raf = 0, speed = 1; const hooks = [];
+function draw(t) {
+  let ps = null;
+  if (t < TM.enterEnd + 100) { ps = drawSeq1(t); drawOverlay(t, ps); $('c1').style.opacity = (1 - eIO(cl((t - (TM.enterEnd - 800)) / 800))).toFixed(3); } else { $('c1').style.opacity = 0; ox.clearRect(0, 0, ov.width, ov.height); }
+  if (t >= TM.slowEnd + 500) { drawSeq2(t); drawReveal(t); }
+  ui(t, ps); hooks.forEach(h => h(t));
+}
+function frame(now) { const dt = last ? Math.min(now - last, 50) : 16; last = now; t = Math.min(t + dt * speed, END + 6000); draw(t); raf = requestAnimationFrame(frame); }
+function play(from = 0) { cancelAnimationFrame(raf); t = from; last = 0; stageIdx = -1; raf = requestAnimationFrame(frame); }
+$('go').onclick = () => play(0);
+return { play, setSpeed: s => speed = s, onTick: f => hooks.push(f), T: { T2, END, ...TM, ...Object.fromEntries(Object.entries(S2).map(([k, v]) => ['s2_' + k, T2 + v])) } };
+})();
+</script>
+
+<script>
+/* playground panel */
+(() => {
+const $ = id => document.getElementById(id), C = CHART3, D = Tunnel3; if (!D) return;
+const T = D.T, s = ms => (ms / 1000).toFixed(1) + 's';
+$('total').textContent = s(T.END); $('ver').textContent = 'Config ' + C.version;
+const marks = [[0, 'Start · fast swirl'], [T.slowStart - 400, 'Slow motion · your answers'], [T.slowEnd, 'Into the tunnel'], [T.T2, 'Sequence 2 · tunnel'],
+  [T.s2_rampEnd - 300, 'Light burst'], [T.s2_silIn + 200, 'Backlit silhouette'], [T.s2_reveal - 200, 'Light on · Wo Wo']];
+$('jump').innerHTML = marks.map(([ms, l]) => `<li><button type="button" data-ms="${ms}"><b>${s(ms)}</b>${l}</button></li>`).join('');
+$('jump').onclick = e => { const b = e.target.closest('button'); if (b) D.play(+b.dataset.ms); };
+$('replay').onclick = () => D.play(0);
+$('slow').onchange = e => D.setSpeed(e.target.checked ? .5 : 1);
+const items = [...document.querySelectorAll('#jump li')], hand = $('hand'); let lastTxt = '';
+D.onTick(t => { const txt = s(Math.min(t, T.END)); if (txt === lastTxt) return; lastTxt = txt;
+  $('now').textContent = txt; $('prog').style.width = Math.min(100, t / T.END * 100) + '%';
+  let on = 0; marks.forEach((m, i) => { if (t >= m[0]) on = i; }); items.forEach((li, i) => li.classList.toggle('on', i === on));
+  hand.textContent = t >= T.T2 ? 'Sequence 2 · tunnel' : 'Sequence 1 · swirl'; });
+D.play(0);
+})();
+</script>
+</body></html>
